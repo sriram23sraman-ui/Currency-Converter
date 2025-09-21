@@ -1,0 +1,61 @@
+# Currency-Converter
+import subprocess
+
+def currency_converter():
+    # Updated list of currencies with exchange rates (these rates are just examples, not real-time rates)
+    exchange_rates = {
+        "USD": 1,
+        "EUR": 0.85,
+        "GBP": 0.75,
+        "INR": 85.39,   # Indian Rupee
+        "JPY": 110.5,
+        "AUD": 1.35,
+        "CAD": 1.25,
+        "CHF": 0.92,
+        "CNY": 6.47,
+        "MXN": 20.1,    # Mexican Peso
+        "BRL": 5.24,    # Brazilian Real
+        "ZAR": 18.16,   # South African Rand
+        "RUB": 75.12,   # Russian Ruble
+        "TRY": 18.3,    # Turkish Lira
+        "SGD": 1.36,    # Singapore Dollar
+    }
+
+    # Get input through Zenity dialog boxes
+    from_currency = subprocess.run(
+        ["zenity", "--entry", "--title", "Currency Converter", "--text", "Enter the currency you want to convert from (USD, EUR, GBP, INR, JPY, AUD, CAD, CHF, CNY, MXN, BRL, ZAR, RUB, TRY, SGD):"],
+        capture_output=True, text=True
+    ).stdout.strip().upper()
+
+    to_currency = subprocess.run(
+        ["zenity", "--entry", "--title", "Currency Converter", "--text", "Enter the currency you want to convert to (USD, EUR, GBP, INR, JPY, AUD, CAD, CHF, CNY, MXN, BRL, ZAR, RUB, TRY, SGD):"],
+        capture_output=True, text=True
+    ).stdout.strip().upper()
+
+    amount = subprocess.run(
+        ["zenity", "--entry", "--title", "Currency Converter", "--text", "Enter the amount to convert:"],
+        capture_output=True, text=True
+    ).stdout.strip()
+
+    try:
+        amount = float(amount)
+    except ValueError:
+        subprocess.run(
+            ["zenity", "--error", "--text", "Invalid amount. Please enter a valid number."],
+            capture_output=True
+        )
+        return
+
+    if from_currency in exchange_rates and to_currency in exchange_rates:
+        converted_amount = amount * (exchange_rates[to_currency] / exchange_rates[from_currency])
+        result = f"{amount} {from_currency} is equal to {converted_amount:.2f} {to_currency}."
+    else:
+        result = "Invalid currency! Please check your input and try again."
+
+    # Display result using Zenity
+    subprocess.run(
+        ["zenity", "--info", "--text", result],
+        capture_output=True
+    )
+
+currency_converter()
